@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado Acessível</title>
+<style>
+  :root{
+    --bg:#f6f3ee; --ink:#1f2330; --muted:#5b6170; --card:#ffffff; --line:#e3ddd2;
+    --brand:#6d28d9; --brand2:#a855f7; --ok:#16a34a; --bad:#dc2626; --warn:#f2b705;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.45}
+  header{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;padding:12px 16px}
+  .head{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:clamp(18px,2.4vw,24px);letter-spacing:.2px}
+  header h1 small{display:block;font-weight:500;font-size:13px;opacity:.9}
+  .hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .pill{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
+  button{font:inherit;cursor:pointer}
+  .btn{border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;background:#fff;color:var(--brand)}
+  .btn:focus-visible,.spot-btn:focus-visible,.cmp-btns button:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+  .btn.mode-before{background:#fee2e2;color:#7f1d1d}
+  .wrap{max-width:1320px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+  @media (max-width:920px){.wrap{grid-template-columns:1fr}}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 6px 24px rgba(40,30,10,.07)}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:10px;touch-action:manipulation;cursor:pointer}
+  .controls{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);padding:8px 6px 2px}
+  kbd{background:#f1ede6;border:1px solid #d9d1c3;border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:12px;font-family:inherit}
+  aside{display:flex;flex-direction:column;gap:12px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .panel h2{margin:0 0 8px;font-size:15px}
+  .bar{height:10px;background:#eee7db;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),#4ade80);transition:width .4s}
+  ul.spots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .spot-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#faf8f4;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
+  .spot-btn:hover{background:#f3eefc;border-color:#d8c8f7}
+  .spot-btn .ic{font-size:20px;width:26px;text-align:center}
+  .spot-btn .nm{flex:1;font-size:14px;font-weight:600}
+  .spot-btn .st{font-size:12px;font-weight:800;color:#9a8f7d}
+  .spot-btn.done .st{color:var(--ok)}
+  .legend{font-size:13px;color:var(--muted);display:grid;gap:5px}
+  .legend span{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(20,16,30,.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:10}
+  .overlay.open{display:flex}
+  .card{background:#fff;border-radius:18px;max-width:860px;width:100%;max-height:94vh;overflow:auto;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .25s ease-out}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+  .card-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+  .card-head .big{font-size:34px;line-height:1}
+  .card-head h3{margin:0;font-size:clamp(18px,2.4vw,22px)}
+  .chip-pr{display:inline-block;margin-top:4px;background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+  .x{margin-left:auto;border:0;background:#f1ede6;width:36px;height:36px;border-radius:50%;font-size:18px;flex:none}
+  .cmp{position:relative;aspect-ratio:480/300;border-radius:12px;overflow:hidden;user-select:none;background:#ddd}
+  .layer{position:absolute;inset:0}
+  .layer svg{display:block;width:100%;height:100%}
+  .tag{position:absolute;top:10px;color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px;letter-spacing:.4px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .tag.b{left:10px;background:var(--bad)} .tag.a{right:10px;background:var(--ok)}
+  .handle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);pointer-events:none}
+  .handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:900;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+  .cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+  .cmp-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+  .cmp-btns button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:700;font-size:13px}
+  .cmp-btns .b{border-color:#fecaca;color:#991b1b} .cmp-btns .a{border-color:#bbf7d0;color:#166534}
+  .desc{margin:0 0 12px;color:#333;font-size:15px}
+  .who{display:flex;gap:12px;align-items:flex-start}
+  .avatar{flex:none;width:64px;height:64px;border-radius:50%;background:#fff7d6;border:3px solid var(--warn);display:grid;place-items:center;font-size:36px}
+  .bubble{position:relative;flex:1;background:#fffbea;border:2px solid var(--warn);border-radius:16px;padding:12px 14px;animation:pop .35s .1s both}
+  .bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:var(--warn);border-left:0}
+  .bubble::after{content:"";position:absolute;left:-8px;top:24px;border:8px solid transparent;border-right-color:#fffbea;border-left:0}
+  .bubble q{display:block;font-style:italic;font-size:15px;margin-bottom:8px}
+  .bubble h4{margin:0 0 8px;font-size:14px;color:#7a5800}
+  .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+  .person{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #f3e3a6;border-radius:10px;padding:7px 9px;font-size:13px}
+  .person b{display:block;font-size:13.5px}
+  .person .e{font-size:22px;line-height:1}
+  .intro p{margin:6px 0}
+  .intro ul{margin:6px 0 10px;padding-left:20px}
+  .credits{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+  .go{display:block;margin:14px auto 0;background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;border:0;border-radius:99px;padding:12px 28px;font-size:16px;font-weight:800}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <h1>🛒 Mercado Acessível <small>Design Universal aplicado a um mercado</small></h1>
+    <div class="hud">
+      <span class="pill" id="prog">0 / 7 acessibilidades</span>
+      <button class="btn" id="modeBtn" title="Tecla M">👁 Ver mercado SEM acessibilidade</button>
+      <button class="btn" id="helpBtn">❔ Como jogar</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="stage">
+    <canvas id="game" aria-label="Mapa do mercado. Use as setas para andar e E para ver uma acessibilidade."></canvas>
+    <div class="controls">
+      <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</span>
+      <span>🖱️ clique no chão para ir até lá</span>
+      <span><kbd>E</kbd> / clique no ponto ⭐ para ver o antes e depois</span>
+      <span><kbd>M</kbd> alternar mercado com/sem acessibilidade</span>
+    </div>
+  </section>
+  <aside>
+    <div class="panel">
+      <h2>Pontos de acessibilidade</h2>
+      <div class="bar"><i id="barFill"></i></div>
+      <ul class="spots" id="spotList"></ul>
+    </div>
+    <div class="panel">
+      <h2>Cores dos corredores</h2>
+      <div class="legend">
+        <div><span style="background:#1f6fd1"></span>🧴 Corredor 1 — Limpeza</div>
+        <div><span style="background:#2e9b47"></span>🧼 Corredor 2 — Higiene</div>
+        <div><span style="background:#e8a400"></span>🍞 Corredor 3 — Alimentos</div>
+        <div><span style="background:#d6312b"></span>🥤 Corredor 4 — Bebidas</div>
+        <div><span style="background:#facc15"></span>Piso tátil (linhas e bolinhas)</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="sr" aria-live="polite" id="live"></div>
+
+<!-- Modal do ponto -->
+<div class="overlay" id="spotModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card">
+    <div class="card-head">
+      <div class="big" id="mIcon"></div>
+      <div><h3 id="mTitle"></h3><span class="chip-pr" id="mPrin"></span></div>
+      <button class="x" id="mClose" aria-label="Fechar">✕</button>
+    </div>
+    <div class="cmp" id="cmp">
+      <div class="layer" id="lAfter"></div>
+      <div class="layer" id="lBefore"></div>
+      <div class="handle" id="handle"></div>
+      <input type="range" min="0" max="100" value="50" id="slider" aria-label="Arraste para comparar antes e depois">
+    </div>
+    <div class="cmp-btns">
+      <button class="b" data-v="100">◀ Antes: sem acessibilidade</button>
+      <button data-v="50">⇆ Comparar</button>
+      <button class="a" data-v="0">Depois: com acessibilidade ▶</button>
+    </div>
+    <p class="desc" id="mDesc"></p>
+    <div class="who">
+      <div class="avatar" id="mAvatar"></div>
+      <div class="bubble" id="mBubble">
+        <q id="mQuote"></q>
+        <h4>👥 Quem é impactado por essa acessibilidade?</h4>
+        <div class="people" id="mPeople"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Intro / final -->
+<div class="overlay open" id="introModal" role="dialog" aria-modal="true" aria-labelledby="iTitle">
+  <div class="card intro" id="introCard">
+    <h3 id="iTitle" style="margin:0;font-size:22px">🛒 Bem-vindo ao Mercado Acessível!</h3>
+    <p>Mercados são usados todos os dias por pessoas com idades, capacidades físicas e sensoriais diferentes. Este mercado foi adaptado com os <b>princípios do Design Universal</b> para ser mais <b>acessível, seguro e intuitivo</b> para todos.</p>
+    <p><b>Sua missão:</b> ande pelo mercado e encontre os <b>7 pontos de acessibilidade</b> (⭐ círculos roxos). Em cada um você vê o <b>antes e depois</b> e descobre <b>quem é beneficiado</b>.</p>
+    <ul>
+      <li>Ande com as <kbd>setas</kbd> ou <kbd>W A S D</kbd> — ou clique/toque no chão.</li>
+      <li>Perto de um ponto, aperte <kbd>E</kbd> ou clique nele.</li>
+      <li>Aperte <kbd>M</kbd> para ver o mercado <b>sem</b> acessibilidade e comparar.</li>
+    </ul>
+    <button class="go" id="startBtn">Começar a explorar ▶</button>
+    <div class="credits">Trabalho de Design Universal — Ana Caroline, Ana Clara Maia, Ana Flávia, Lanah Corrêa, Raquel Gonçalves e Viviane Gonzales.</div>
+  </div>
+</div>
+
+<script>
+/* ===================== DADOS DOS PONTOS ===================== */
+const PAL=['#e63946','#f4a261','#2a9d8f','#457b9d','#e9c46a','#8d5cf6','#06b6d4','#84cc16','#f472b6','#fb923c'];
+const SK='#f1c6a0';
+const svg=(inner)=>`<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">${inner}</svg>`;
+function note(txt,good,y=6,x=null){const w=Math.round(txt.length*6.4)+24;if(x===null)x=(480-w)/2;
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="22" rx="11" fill="${good?'#dcfce7':'#fee2e2'}" stroke="${good?'#16a34a':'#dc2626'}" stroke-width="1.5"/><text x="${x+w/2}" y="${y+15}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${good?'#14532d':'#7f1d1d'}">${txt}</text></g>`;}
+const okM=(x,y)=>`<g><circle cx="${x}" cy="${y}" r="16" fill="#16a34a" stroke="#fff" stroke-width="2"/><path d="M${x-7} ${y} l5 6 l10 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const noM=(x,y)=>`<g><circle cx="${x}" cy="${y}" r="16" fill="#dc2626" stroke="#fff" stroke-width="2"/><path d="M${x-6} ${y-6} l12 12 M${x+6} ${y-6} l-12 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`;
+function prods(x,y,w,h,seed,muted){let s='',cx=x,i=seed;
+  while(true){const bw=14+((i*7)%10),bh=h*(0.6+((i*13)%5)/12);if(cx+bw>x+w)break;
+    s+=`<rect x="${cx}" y="${(y-bh).toFixed(1)}" width="${bw-2}" height="${bh.toFixed(1)}" rx="2" fill="${PAL[i%PAL.length]}" ${muted?'opacity=".55"':''}/>`;cx+=bw;i++;}
+  return s;}
+function standP(x,y,o={}){const s=o.shirt||'#4f7cff',p=o.pants||'#34405a',h=o.hair||'#4b3426';let arm;
+  if(o.shade)arm=`<path d="M${x+9} ${y-92} Q${x+30} ${y-108} ${x+4} ${y-120}" stroke="${SK}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  else arm=`<path d="M${x+10} ${y-92} L${x+15} ${y-58}" stroke="${SK}" stroke-width="7" stroke-linecap="round"/>`;
+  const cane=o.cane?`<line x1="${x+15}" y1="${y-58}" x2="${x+46}" y2="${y}" stroke="#fff" stroke-width="4"/><line x1="${x+41}" y1="${y-8}" x2="${x+46}" y2="${y}" stroke="#d22" stroke-width="4"/>`:'';
+  return `<g><rect x="${x-10}" y="${y-56}" width="8" height="56" rx="3" fill="${p}"/><rect x="${x+2}" y="${y-56}" width="8" height="56" rx="3" fill="${p}"/>
+  <path d="M${x-10} ${y-92} L${x-15} ${y-58}" stroke="${SK}" stroke-width="7" stroke-linecap="round"/>
+  <rect x="${x-13}" y="${y-100}" width="26" height="48" rx="9" fill="${s}"/>${arm}${cane}
+  <circle cx="${x}" cy="${y-112}" r="13" fill="${SK}"/><path d="M${x-13} ${y-113} A13 13 0 0 1 ${x+13} ${y-113} Z" fill="${h}"/></g>`;}
+function chairP(x,y,o={}){const s=o.shirt||'#e8590c',p=o.pants||'#2d3a55',h=o.hair||'#3a2a1e';
+  let r=o.reach?[o.flip?2*x-o.reach[0]:o.reach[0],o.reach[1]]:null;
+  const arm=r?`<path d="M${x-6} ${y-92} L${r[0]} ${r[1]}" stroke="${SK}" stroke-width="7" stroke-linecap="round"/>`:`<path d="M${x-6} ${y-90} L${x+16} ${y-64}" stroke="${SK}" stroke-width="7" stroke-linecap="round"/>`;
+  let spokes='';for(let a=0;a<6;a++){const t=a*Math.PI/3;spokes+=`<line x1="${x-6}" y1="${y-28}" x2="${(x-6+21*Math.cos(t)).toFixed(1)}" y2="${(y-28+21*Math.sin(t)).toFixed(1)}" stroke="#aaa" stroke-width="1.5"/>`;}
+  const g=`<line x1="${x-22}" y1="${y-52}" x2="${x-28}" y2="${y-104}" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+  <line x1="${x-28}" y1="${y-104}" x2="${x-40}" y2="${y-104}" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+  <rect x="${x-24}" y="${y-102}" width="24" height="52" rx="9" fill="${s}"/>
+  <rect x="${x-14}" y="${y-64}" width="46" height="15" rx="7" fill="${p}"/>
+  <rect x="${x+22}" y="${y-60}" width="12" height="46" rx="5" fill="${p}"/>
+  <rect x="${x+22}" y="${y-18}" width="22" height="9" rx="4" fill="#222"/>
+  <line x1="${x-24}" y1="${y-50}" x2="${x+30}" y2="${y-50}" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="${x-6}" cy="${y-28}" r="27" fill="none" stroke="#333" stroke-width="5"/>${spokes}
+  <line x1="${x+36}" y1="${y-14}" x2="${x+30}" y2="${y-50}" stroke="#555" stroke-width="4"/><circle cx="${x+36}" cy="${y-7}" r="7" fill="#333"/>
+  ${arm}<circle cx="${x-10}" cy="${y-116}" r="13" fill="${SK}"/><path d="M${x-23} ${y-117} A13 13 0 0 1 ${x+3} ${y-117} Z" fill="${h}"/>`;
+  return o.flip?`<g transform="translate(${2*x} 0) scale(-1 1)">${g}</g>`:`<g>${g}</g>`;}
+function braille(x,y,n,color){let s='';const pats=['110100','101000','111010','100110','010111','110011','101110','011100','100010'];
+  for(let c=0;c<n;c++){const p=pats[c%pats.length];for(let k=0;k<6;k++){const col=k<3?0:1,row=k%3,on=p[k]==='1';
+    s+=on?`<circle cx="${x+c*11+col*4}" cy="${y+row*4}" r="1.6" fill="${color}"/>`:`<circle cx="${x+c*11+col*4}" cy="${y+row*4}" r="1.3" fill="none" stroke="${color}" stroke-opacity=".3" stroke-width=".6"/>`;}}return s;}
+function arrow(x1,y1,x2,y2,c){const a=Math.atan2(y2-y1,x2-x1),L=10;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="3" stroke-dasharray="7 5"/><path d="M${x2} ${y2} L${(x2-L*Math.cos(a-.45)).toFixed(1)} ${(y2-L*Math.sin(a-.45)).toFixed(1)} M${x2} ${y2} L${(x2-L*Math.cos(a+.45)).toFixed(1)} ${(y2-L*Math.sin(a+.45)).toFixed(1)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;}
+function dim(x,y1,y2,label,tx){return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#111" stroke-width="1.5"/><line x1="${x-6}" y1="${y1}" x2="${x+6}" y2="${y1}" stroke="#111" stroke-width="1.5"/><line x1="${x-6}" y1="${y2}" x2="${x+6}" y2="${y2}" stroke="#111" stroke-width="1.5"/>
+  <rect x="${tx-26}" y="${(y1+y2)/2-10}" width="52" height="20" rx="4" fill="#fff" stroke="#111"/><text x="${tx}" y="${(y1+y2)/2+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#111">${label}</text>`;}
+
+/* --- Cenas --- */
+function bottles(){let s=`<rect width="480" height="300" fill="#18181b"/>`;
+  [[30,'MASI','LUNATIO'],[175,'MASI','LUNATIO'],[320,'Gaia','FORTANT']].forEach(([x,a,b])=>{
+    s+=`<rect x="${x}" y="-12" width="125" height="200" rx="14" fill="#23402f"/><rect x="${x+12}" y="40" width="101" height="120" rx="4" fill="#f5f1e6"/>
+    <text x="${x+62}" y="74" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-weight="700" fill="#222">${a}</text>
+    <text x="${x+62}" y="108" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#1d5fa8">${b}</text>
+    <text x="${x+62}" y="140" text-anchor="middle" font-size="7" fill="#777">VINO BIOLOGICO</text>`;});
+  return s+`<rect x="0" y="186" width="480" height="16" fill="#c9cdd2"/><rect x="0" y="202" width="480" height="98" fill="#8c9096"/>`;}
+function oldLabel(x,a,b,p){let bc='';for(let i=0;i<18;i++)bc+=`<rect x="${x+170+i*2.2}" y="244" width="${i%3?1:1.6}" height="20" fill="#333"/>`;
+  return `<rect x="${x}" y="212" width="214" height="62" fill="#f3f3f3"/><text x="${x+8}" y="224" font-size="6.5" fill="#777">${a}</text>
+  <text x="${x+8}" y="234" font-size="7.5" fill="#555">${b}</text><rect x="${x+8}" y="242" width="22" height="16" fill="#cfe8c4"/><text x="${x+11}" y="253" font-size="6" fill="#2f7a2f">BIO</text>
+  <rect x="${x+100}" y="240" width="62" height="24" fill="#4d9a50"/><text x="${x+131}" y="257" text-anchor="middle" font-size="15" font-weight="700" fill="#d9eedb">${p}</text>
+  <text x="${x+40}" y="268" font-size="5" fill="#999">1L = 11,68</text>${bc}`;}
+function newLabel(x,a,b,p){return `<rect x="${x}" y="208" width="218" height="70" rx="6" fill="#111"/><text x="${x+8}" y="226" font-size="14" font-weight="800" fill="#fff">${a}</text>
+  <text x="${x+8}" y="240" font-size="9.5" fill="#e4e4e7">${b}</text>${braille(x+8,252,9,'#fff')}
+  <rect x="${x+126}" y="242" width="86" height="30" rx="4" fill="#ffd400"/><text x="${x+169}" y="264" text-anchor="middle" font-size="20" font-weight="900" fill="#111">${p}</text>
+  <text x="${x+212}" y="222" text-anchor="end" font-size="8" font-weight="700" fill="#facc15">⠿ Braille</text>`;}
+
+function shelfWall(){return `<rect width="480" height="300" fill="#efe8dc"/><rect y="270" width="480" height="30" fill="#cdbfa8"/>`;}
+
+function gondolas(after){const C=[['#1f6fd1','🧴','Limpeza','#fff'],['#2e9b47','🧼','Higiene','#fff'],['#f2b705','🍞','Alimentos','#2a1f00'],['#d6312b','🥤','Bebidas','#fff']];
+  let s=`<rect width="480" height="300" fill="#eef0f2"/><rect width="480" height="22" fill="#dfe3e7"/><rect y="250" width="480" height="50" fill="${after?'#e7e2d9':'#d4d8dc'}"/>`;
+  C.forEach(([col,ic,nm,tc],i)=>{const gx=22+i*114;
+    if(after){const sh=(i-1.5)*26;s+=`<polygon points="${gx+10},250 ${gx+86},250 ${gx+96+sh},300 ${gx+sh},300" fill="${col}" opacity=".85"/><text x="${gx+48+sh/2}" y="288" text-anchor="middle" font-size="16">${ic}</text>`;}
+    s+=`<rect x="${gx}" y="110" width="96" height="140" fill="${after?col:'#a1a7ae'}"/><rect x="${gx+8}" y="118" width="80" height="124" fill="${after?'#ffffff':'#e5e7eb'}" opacity=".9"/>`;
+    [150,185,220,242].forEach((yy,k)=>{s+=prods(gx+10,yy,76,26,i*5+k*3,!after)+`<rect x="${gx+8}" y="${yy}" width="80" height="3" fill="#9ca3af"/>`;});
+    s+=`<line x1="${gx+48}" y1="22" x2="${gx+48}" y2="${after?58:62}" stroke="#888" stroke-width="2"/>`;
+    s+=after?`<rect x="${gx}" y="56" width="96" height="40" rx="7" fill="${col}"/><text x="${gx+48}" y="73" text-anchor="middle" font-size="13">${ic}</text><text x="${gx+48}" y="89" text-anchor="middle" font-size="12.5" font-weight="800" fill="${tc}">${i+1} · ${nm}</text>`
+            :`<rect x="${gx+18}" y="62" width="60" height="26" fill="#c3c7cc"/><text x="${gx+48}" y="79" text-anchor="middle" font-size="9" fill="#7b8088">Corredor ${i+1}</text>`;});
+  return s;}
+
+function lightRoom(after){let s=`<defs><radialGradient id="glw"><stop offset="0" stop-color="#fff7e0" stop-opacity=".9"/><stop offset="1" stop-color="#fff7e0" stop-opacity="0"/></radialGradient></defs>`;
+  s+=`<rect width="480" height="300" fill="${after?'#efe8dc':'#fffdf2'}"/>`;
+  s+=`<rect x="0" y="40" width="72" height="210" fill="${after?'#b9a88c':'#d9d9d9'}"/><rect x="408" y="40" width="72" height="210" fill="${after?'#b9a88c':'#d9d9d9'}"/>`;
+  [90,140,190,240].forEach((yy,k)=>{s+=prods(4,yy,64,36,k*2,false)+prods(412,yy,64,36,k*3+1,false);});
+  s+=`<rect y="250" width="480" height="50" fill="${after?'#c7b9a2':'#f4f4f4'}"/><rect width="480" height="24" fill="${after?'#e2d9ca':'#f3f3f3'}"/>`;
+  [80,240,400].forEach(x=>{
+    if(after){s+=`<ellipse cx="${x}" cy="60" rx="130" ry="95" fill="url(#glw)"/><rect x="${x-46}" y="18" width="92" height="12" rx="6" fill="#fffaf0" stroke="#cdbfa8"/>`;}
+    else{s+=`<polygon points="${x-38},28 ${x+38},28 ${x+120},250 ${x-120},250" fill="#fff6a8" opacity=".55"/><rect x="${x-40}" y="20" width="80" height="9" fill="#fff" stroke="#e5e5e5"/>
+      <ellipse cx="${x}" cy="272" rx="60" ry="9" fill="#fff"/><path d="M${x+30} 262 l3 -9 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 z" fill="#fff"/>`;}});
+  if(!after)s+=`<rect width="480" height="300" fill="#fff" opacity=".18"/>`;
+  s+=standP(240,288,{shade:!after,shirt:'#7c3aed'});
+  if(!after)s+=`<path d="M266 160 l12 -6 M268 172 l14 0 M266 184 l12 6" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>`+noM(320,120)+note('Luz forte demais: ofuscamento e reflexos no piso',false,262);
+  else s+=okM(300,130)+note('Luz difusa e uniforme + piso fosco, sem reflexos',true,262);
+  return s;}
+
+function planAisle(after){let s=`<rect width="480" height="300" fill="#e6e1d7"/>`;
+  const top=after?[20,60]:[30,85],bot=after?[220,60]:[175,85];
+  s+=`<rect x="0" y="${top[0]}" width="480" height="${top[1]}" fill="${after?'#2e9b47':'#8b929b'}"/><rect x="0" y="${bot[0]}" width="480" height="${bot[1]}" fill="${after?'#2e9b47':'#8b929b'}"/>`;
+  for(let i=0;i<30;i++){s+=`<rect x="${6+i*16}" y="${top[0]+top[1]-16}" width="12" height="12" rx="2" fill="${PAL[i%PAL.length]}"/><rect x="${6+i*16}" y="${bot[0]+4}" width="12" height="12" rx="2" fill="${PAL[(i+3)%PAL.length]}"/>`;}
+  if(!after){s+=`<rect x="210" y="121" width="46" height="46" fill="#b98a55" stroke="#8a6236" stroke-width="2"/><path d="M210 121 L256 167 M256 121 L210 167" stroke="#d8b483" stroke-width="3"/>
+    <rect x="320" y="128" width="32" height="32" fill="#c79a63" stroke="#8a6236" stroke-width="2"/>
+    <text x="105" y="161" font-size="40">🧑‍🦽</text>`+noM(180,145)+dim(452,115,175,'0,80 m',410)+note('Corredor estreito e com caixas no caminho',false,4);}
+  else{s+=`<text x="60" y="140" font-size="40">🧑‍🦽</text><text x="200" y="205" font-size="36">🚶</text><text x="236" y="205" font-size="32">🛒</text><text x="330" y="140" font-size="38">🧑‍🦯</text>`
+    +arrow(120,125,175,125,'#16a34a')+arrow(300,190,250,190,'#16a34a')+dim(452,80,220,'1,50 m',410)+okM(170,165)+note('Corredor amplo e livre: todos passam ao mesmo tempo',true,288-22-2);}
+  return s;}
+
+function tv(x,y1,y2){let s=`<rect x="${x-12}" y="${y1}" width="24" height="${y2-y1}" fill="#facc15"/>`;for(const d of[-6,0,6])s+=`<line x1="${x+d}" y1="${y1+3}" x2="${x+d}" y2="${y2-3}" stroke="#a16207" stroke-width="2.5" stroke-linecap="round"/>`;return s;}
+function th(x1,x2,y){let s=`<rect x="${x1}" y="${y-12}" width="${x2-x1}" height="24" fill="#facc15"/>`;for(const d of[-6,0,6])s+=`<line x1="${x1+3}" y1="${y+d}" x2="${x2-3}" y2="${y+d}" stroke="#a16207" stroke-width="2.5" stroke-linecap="round"/>`;return s;}
+function ta(x,y){let s=`<rect x="${x-13}" y="${y-13}" width="26" height="26" fill="#fbbf24"/>`;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)s+=`<circle cx="${x+i*7}" cy="${y+j*7}" r="2.6" fill="#92400e"/>`;return s;}
+function planFloor(after){const C=['#1f6fd1','#2e9b47','#e8a400','#d6312b'],N=['Limpeza','Higiene','Alimentos','Bebidas'];
+  let s=`<rect width="480" height="300" fill="#e9e4da"/>`;
+  C.forEach((c,i)=>{const x=30+i*110;s+=`<rect x="${x}" y="18" width="70" height="72" rx="4" fill="${after?c:'#9ca3af'}"/><text x="${x+35}" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${after?N[i]:'Corr. '+(i+1)}</text>`;});
+  s+=`<rect x="400" y="170" width="70" height="38" rx="4" fill="#cbd5e1"/><text x="435" y="193" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Caixa</text>`;
+  s+=`<rect x="196" y="286" width="88" height="14" fill="#9fd3f0"/><text x="240" y="297" text-anchor="middle" font-size="9" font-weight="800" fill="#0c4a6e">ENTRADA</text>`;
+  if(!after){s+=`<path d="M240 282 C 190 250, 320 230, 270 205 S 120 200, 170 165" stroke="#ef4444" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+     <text x="140" y="210" font-size="40">🧑‍🦯</text><text x="120" y="160" font-size="30" font-weight="900" fill="#dc2626">?</text><text x="205" y="175" font-size="24" font-weight="900" fill="#dc2626">?</text><text x="95" y="215" font-size="22" font-weight="900" fill="#dc2626">?</text>`
+     +noM(330,240)+note('Sem referência no piso: a pessoa cega se perde',false,104);}
+  else{s+=th(53,452,140)+tv(240,152,259)+ta(240,272);[65,175,285,395].forEach(x=>{s+=tv(x,92,127)+ta(x,140);});s+=ta(240,140)+ta(440,140)+tv(440,153,168);
+    s+=`<text x="240" y="232" text-anchor="middle" font-size="36">🧑‍🦯</text>`+okM(310,200)+note('Piso tátil leva aos corredores e ao caixa',true,98);
+    s+=`<rect x="12" y="222" width="150" height="62" rx="8" fill="#fff" stroke="#d6cfc2"/>${tv(32,230,254).replace(/x="20"/,'x="20"')}<text x="50" y="246" font-size="10.5" font-weight="700" fill="#333">Direcional: siga</text>${ta(32,268)}<text x="50" y="272" font-size="10.5" font-weight="700" fill="#333">Alerta: atenção/parada</text>`;}
+  return s;}
+
+function checkout(after){let s=`<rect width="480" height="300" fill="#f1ece3"/><rect y="270" width="480" height="30" fill="#cdbfa8"/>`;
+  s+=`<rect x="340" y="98" width="44" height="30" rx="3" fill="#1f2937"/><rect x="344" y="102" width="36" height="20" fill="#93c5fd"/><rect x="358" y="128" width="8" height="22" fill="#374151"/>`;
+  s+=standP(400,270,{shirt:'#15803d',hair:'#222'});
+  if(!after){s+=`<rect x="170" y="158" width="250" height="112" fill="#dfe4ea" stroke="#9aa4b1"/><rect x="165" y="150" width="262" height="10" fill="#4b5563"/><rect x="230" y="146" width="100" height="5" fill="#222"/>
+    <rect x="190" y="120" width="24" height="31" rx="3" fill="#374151"/><rect x="193" y="124" width="18" height="9" fill="#60a5fa"/>`;
+    s+=chairP(80,270,{reach:[140,152]})+arrow(142,150,188,138,'#dc2626')+noM(165,100)+dim(450,150,270,'1,10 m',450)+note('Balcão alto: a maquininha fica fora de alcance',false,276);}
+  else{s+=`<rect x="290" y="158" width="130" height="112" fill="#dfe4ea" stroke="#9aa4b1"/><rect x="285" y="150" width="142" height="10" fill="#4b5563"/>
+    <rect x="150" y="192" width="145" height="10" fill="#4b5563"/><rect x="262" y="202" width="30" height="68" fill="#dfe4ea" stroke="#9aa4b1"/>
+    <rect x="172" y="165" width="24" height="28" rx="3" fill="#374151"/><rect x="175" y="169" width="18" height="8" fill="#60a5fa"/>
+    <line x1="296" y1="30" x2="296" y2="150" stroke="#64748b" stroke-width="4"/><rect x="278" y="22" width="36" height="36" rx="5" fill="#1d4ed8"/><text x="296" y="49" text-anchor="middle" font-size="24" fill="#fff">♿</text>`;
+    s+=chairP(105,270,{reach:[174,180]})+okM(200,120)+dim(232,202,270,'0,80 m',212)+note('Caixa rebaixado com espaço livre para as pernas',true,276);}
+  return s;}
+
+const SPOTS=[
+ {id:'tatil',x:22.5,y:16.5,icon:'🟨',short:'Piso tátil',title:'Piso tátil',prin:'Informação perceptível · Tolerância ao erro',
+  desc:'Sem sinalização no piso, uma pessoa cega não tem referência para chegar aos corredores e ao caixa. O piso direcional (linhas) guia o caminho e o piso de alerta (bolinhas) avisa mudanças de direção e pontos importantes.',
+  avatar:'👩‍🦯',quote:'Com a bengala eu sinto o piso e sei exatamente para onde ir!',
+  who:[['👩‍🦯','Pessoas cegas','seguem o caminho com a bengala'],['👓','Pessoas com baixa visão','o amarelo contrasta com o chão'],['👵','Idosos','ganham uma referência segura de caminho']],
+  before:()=>planFloor(false),after:()=>planFloor(true)},
+ {id:'caixa',x:8.5,y:15.0,icon:'💳',short:'Caixa rebaixado',title:'Caixa com altura reduzida',prin:'Uso equitativo · Espaço para aproximação e uso',
+  desc:'O balcão convencional (≈1,10 m) fica acima do alcance de quem está sentado. O caixa rebaixado (≈0,80 m), com espaço livre embaixo para as pernas, deixa a maquininha e o atendente ao alcance, garantindo igualdade na hora de pagar.',
+  avatar:'🧑‍🦽',quote:'Consigo pagar sozinho e conversar com o atendente olhando nos olhos.',
+  who:[['🧑‍🦽','Cadeirantes','se aproximam e pagam com autonomia'],['🧍','Pessoas de baixa estatura','alcançam a maquininha'],['🧒','Crianças','conseguem participar do pagamento'],['🧓','Mobilidade reduzida','atendimento mais confortável']],
+  before:()=>checkout(false),after:()=>checkout(true)},
+ {id:'cores',x:10.0,y:11.5,icon:'🎨',short:'Cores nos corredores',title:'Cores para identificar os corredores',prin:'Uso simples e intuitivo',
+  desc:'Corredores iguais e placas cinzas confundem. Cada corredor ganha uma cor, um ícone e o nome em letras grandes, repetidos na placa, na prateleira e no piso. A cor nunca aparece sozinha: o ícone e o texto garantem que pessoas com daltonismo também se orientem.',
+  avatar:'🧭',quote:'É só seguir o verde que eu chego na Higiene!',
+  who:[['🧭','Dificuldade de orientação espacial','acham o caminho com facilidade'],['🧳','Quem não conhece o mercado','encontram a seção rapidinho'],['🧩','Deficiência intelectual ou autismo','referências simples e previsíveis'],['👵','Idosos','lembram do "corredor azul"']],
+  before:()=>gondolas(false)+noM(440,40)+note('Placas iguais e cinzas: onde fica cada coisa?',false,28),after:()=>gondolas(true)+okM(440,40)+note('Cor + ícone + nome = orientação fácil',true,28)},
+ {id:'corredor',x:4.0,y:6.5,icon:'↔️',short:'Corredores amplos',title:'Corredores amplos e livres de obstáculos',prin:'Tamanho e espaço para aproximação e uso',
+  desc:'Corredores estreitos e com caixas no caminho impedem a passagem. A proposta mantém corredores largos e sem obstáculos, onde uma cadeira de rodas, um carrinho e outras pessoas passam ao mesmo tempo, com mais segurança.',
+  avatar:'🧑‍🦽',quote:'Dá para passar com a cadeira e ainda cruzar com outro carrinho!',
+  who:[['🧑‍🦽','Cadeirantes','circulam e conseguem fazer a volta'],['🦯','Pessoas com andador ou muletas','andam sem tropeçar'],['👶','Pais com carrinho de bebê','passam sem aperto'],['🛒','Todos com carrinho de compras','menos esbarrões e filas']],
+  before:()=>planAisle(false),after:()=>planAisle(true)},
+ {id:'luz',x:10.0,y:6.0,icon:'💡',short:'Iluminação adequada',title:'Iluminação adequada',prin:'Informação perceptível · Tolerância ao erro',
+  desc:'Luz forte demais causa ofuscamento e reflexos no piso e nas embalagens. A proposta usa luz difusa e uniforme e piso fosco, deixando os rótulos legíveis e o ambiente mais confortável e seguro.',
+  avatar:'👴',quote:'Agora consigo ler os rótulos sem a luz ofuscar meus olhos.',
+  who:[['👓','Pessoas com baixa visão','enxergam sem reflexos'],['👴','Idosos','olhos mais sensíveis ao ofuscamento'],['🧩','Autistas / sensibilidade sensorial','ambiente menos agressivo'],['🤕','Enxaqueca ou fotossensibilidade','menos desconforto']],
+  before:()=>lightRoom(false),after:()=>lightRoom(true)},
+ {id:'braille',x:23.4,y:5.0,icon:'🏷️',short:'Etiquetas em Braille',title:'Etiquetas em Braille e alto contraste',prin:'Informação perceptível',
+  desc:'No mercado convencional, nome e preço aparecem em letras pequenas e com pouco contraste. A proposta inclui Braille, letras maiores e o preço em destaque (preto e amarelo), facilitando a identificação dos produtos.',
+  avatar:'👩‍🦯',quote:'Agora eu consigo saber o preço sozinha, sem precisar pedir ajuda!',
+  who:[['👩‍🦯','Pessoas cegas','leem nome e preço pelo Braille'],['👓','Pessoas com baixa visão','letras grandes e contraste forte'],['👵','Idosos','leem sem esforço'],['🙋','Todos os clientes','acham o preço mais rápido']],
+  before:()=>bottles()+oldLabel(14,'Italien','MASI Lunatio Lugana tr.0,75l','8,76')+oldLabel(250,'Frankreich','Bio Gaia d.Fortant Weiß 0,75L','9,73')+note('Texto pequeno e pouco contraste',false,8)+noM(450,30),
+  after:()=>bottles()+newLabel(12,'MASI Lunatio Lugana','Vinho Biológico • 0,75 L','8,76 €')+newLabel(250,'Bio Gaia Fortant','Vinho Branco • 0,75 L','9,73 €')+note('Braille + letras grandes + alto contraste',true,8)+okM(450,30)},
+ {id:'vertical',x:27.0,y:6.8,icon:'📦',short:'Prateleira vertical',title:'Prateleiras com organização vertical',prin:'Baixo esforço físico · Espaço para aproximação e uso',
+  desc:'Nas prateleiras horizontais convencionais, muitos produtos ficam no alto ou perto do chão. Na organização vertical, cada produto ocupa uma coluna e aparece em várias alturas, sempre dentro da faixa de alcance — mais autonomia na hora das compras.',
+  avatar:'🧍',quote:'Peguei tudo o que precisava sem pedir para ninguém!',
+  who:[['🧑‍🦽','Cadeirantes','alcançam os produtos sem ajuda'],['🧍','Pessoas de baixa estatura','não dependem de outra pessoa'],['🧒','Crianças','participam das compras'],['🧓','Idosos e mobilidade reduzida','não precisam se abaixar nem se esticar']],
+  before:()=>{let s=shelfWall()+`<rect x="38" y="20" width="214" height="250" fill="#d1d5db"/><rect x="30" y="16" width="8" height="254" fill="#6b7280"/><rect x="252" y="16" width="8" height="254" fill="#6b7280"/>`;
+    [70,125,180,235,266].forEach((y,k)=>{s+=prods(42,y,206,44,k*4,false)+`<rect x="30" y="${y}" width="230" height="5" fill="#9ca3af"/>`;});
+    return s+`<rect x="182" y="22" width="40" height="50" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 4"/>`+chairP(350,270,{flip:true,reach:[300,150]})+arrow(300,148,226,70,'#dc2626')+noM(300,96)+note('Produtos no alto ou no chão: fora de alcance',false,276);},
+  after:()=>{let s=shelfWall()+`<rect x="24" y="118" width="252" height="134" rx="6" fill="#22c55e" opacity=".14" stroke="#16a34a" stroke-dasharray="6 4"/>
+    <rect x="30" y="60" width="240" height="210" rx="8" fill="#e7dcc8" stroke="#b9a27f" stroke-width="2"/><rect x="30" y="22" width="240" height="34" rx="17" fill="#3f5f45"/>
+    <text x="150" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">🛒 Alimentos — tudo ao seu alcance!</text>`;
+    for(let i=0;i<5;i++)for(let j=0;j<4;j++){const x=42+i*46,y=124+j*30;s+=`<rect x="${x}" y="${y}" width="38" height="26" rx="4" fill="${PAL[(i*2+1)%PAL.length]}"/><rect x="${x+4}" y="${y+4}" width="14" height="6" rx="2" fill="#fff" opacity=".7"/>`;}
+    s+=`<rect x="36" y="70" width="228" height="44" rx="5" fill="#f3ece0"/><text x="150" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">↓ faixa de alcance confortável ↓</text>`;
+    return s+chairP(350,270,{flip:true,reach:[282,175]})+okM(400,110)+note('Cada produto numa coluna, em várias alturas',true,276);}},
+];
+
+/* ===================== MAPA ===================== */
+const T=32,COLS=30,ROWS=20,W=COLS*T,H=ROWS*T;
+const AISLES=[{n:'Limpeza',c:'#1f6fd1',i:'🧴',x0:2,x1:5},{n:'Higiene',c:'#2e9b47',i:'🧼',x0:8,x1:11},{n:'Alimentos',c:'#e8a400',i:'🍞',x0:14,x1:17},{n:'Bebidas',c:'#d6312b',i:'🥤',x0:20,x1:23}];
+const SHELF={B:'#1f6fd1',G:'#2e9b47',Y:'#e8a400',R:'#d6312b'};
+const grid=[];
+for(let y=0;y<ROWS;y++){const r=[];for(let x=0;x<COLS;x++)r.push(x===0||y===0||x===COLS-1||y===ROWS-1?'#':'.');grid.push(r);}
+for(let y=3;y<=10;y++){grid[y][1]='B';grid[y][6]='B';grid[y][7]='G';grid[y][12]='G';grid[y][13]='Y';grid[y][18]='Y';grid[y][19]='R';grid[y][24]='R';}
+for(let y=3;y<=5;y++){grid[y][26]='V';grid[y][27]='V';}
+for(let y=9;y<=10;y++){grid[y][26]='P';grid[y][27]='P';}
+for(let y=14;y<=15;y++){grid[y][2]='C';grid[y][3]='C';grid[y][6]='L';grid[y][7]='L';grid[y][10]='C';grid[y][11]='C';}
+const tactile=new Map();
+for(let y=12;y<=18;y++)tactile.set(`22,${y}`,'v');
+for(let x=3;x<=27;x++)tactile.set(`${x},12`,'h');
+for(let y=2;y<=11;y++)tactile.set(`15,${y}`,'v');
+for(let y=13;y<=13;y++)tactile.set(`8,${y}`,'v');
+['22,12','15,12','22,18','15,2','3,12','27,12','8,12','8,13'].forEach(k=>tactile.set(k,'dot'));
+const BOXES=new Set(['3,5','4,8','9,8','10,4','21,7','22,9','16,8','17,4','26,13']);
+let mode='after';
+const isSolid=(x,y)=>x<0||y<0||x>=COLS||y>=ROWS||grid[y][x]!=='.'||(mode==='before'&&BOXES.has(`${x},${y}`));
+const LIGHTS=[];for(const lx of[4,10,16,22,27])for(const ly of[3,7,11,16])LIGHTS.push([lx*T,ly*T]);
+
+/* ===================== ESTADO ===================== */
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+function fit(){const d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+fit();addEventListener('resize',fit);
+const P={x:22.5*T,y:17.6*T,dir:'up',moving:false,anim:0};
+let path=null,pending=null,nearSpot=null,paused=true,time=0,dest=null;
+const visited=new Set(),keys=new Set();
+const NPCS=[{e:'🧑‍🦯',x:22.5*T,y:17*T,vy:-22,minY:12.6*T,maxY:17.6*T},{e:'🧑‍🦽',x:8.6*T,y:16.9*T},{e:'👵',x:25.5*T,y:4.5*T},{e:'🧒',x:16.6*T,y:15.6*T}];
+
+/* ===================== PATHFINDING ===================== */
+function findPath(sx,sy,tx,ty){
+  if(isSolid(tx,ty))return null;const N=COLS*ROWS,g=new Float32Array(N).fill(Infinity),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N);
+  const id=(x,y)=>y*COLS+x,h=(x,y)=>{const dx=Math.abs(x-tx),dy=Math.abs(y-ty);return Math.max(dx,dy)+0.414*Math.min(dx,dy);};
+  const open=[id(sx,sy)];g[id(sx,sy)]=0;
+  while(open.length){let bi=0;for(let i=1;i<open.length;i++){const a=open[i],b=open[bi];if(g[a]+h(a%COLS,a/COLS|0)<g[b]+h(b%COLS,b/COLS|0))bi=i;}
+    const cur=open.splice(bi,1)[0];if(closed[cur])continue;closed[cur]=1;const cx=cur%COLS,cy=cur/COLS|0;
+    if(cx===tx&&cy===ty){const out=[];let c=cur;while(c!==id(sx,sy)&&c!==-1){out.unshift([(c%COLS+.5)*T,((c/COLS|0)+.5)*T]);c=from[c];}return out;}
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(isSolid(nx,ny))continue;
+      if(dx&&dy&&(isSolid(cx+dx,cy)||isSolid(cx,cy+dy)))continue;const ni=id(nx,ny);if(closed[ni])continue;
+      const ng=g[cur]+(dx&&dy?1.414:1);if(ng<g[ni]){g[ni]=ng;from[ni]=cur;open.push(ni);}}}
+  return null;}
+function nearestFree(tx,ty){if(!isSolid(tx,ty))return[tx,ty];for(let r=1;r<6;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)if(!isSolid(tx+dx,ty+dy))return[tx+dx,ty+dy];return null;}
+function goTo(px,py,spot){const t=nearestFree(Math.floor(px/T),Math.floor(py/T));if(!t)return;
+  const p=findPath(Math.floor(P.x/T),Math.floor(P.y/T),t[0],t[1]);if(!p)return;
+  if(spot)p.push([spot.x*T,spot.y*T]);else if(!isSolid(Math.floor(px/T),Math.floor(py/T)))p.push([px,py]);
+  path=p;pending=spot||null;dest=p[p.length-1];}
+
+/* ===================== MOVIMENTO ===================== */
+const R=10;
+function blocked(x,y){for(const[cx,cy]of[[x-R,y-R],[x+R,y-R],[x-R,y+R],[x+R,y+R]])if(isSolid(Math.floor(cx/T),Math.floor(cy/T)))return true;return false;}
+function update(dt){
+  time+=dt;
+  for(const n of NPCS)if(n.vy){n.y+=n.vy*dt;if(n.y<n.minY||n.y>n.maxY){n.vy*=-1;n.y=Math.max(n.minY,Math.min(n.maxY,n.y));}}
+  if(paused)return;
+  let vx=0,vy=0;
+  if(keys.has('left'))vx-=1;if(keys.has('right'))vx+=1;if(keys.has('up'))vy-=1;if(keys.has('down'))vy+=1;
+  if(vx||vy){path=null;pending=null;dest=null;}
+  else if(path&&path.length){const[tx,ty]=path[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);if(d<3){path.shift();if(!path.length){path=null;dest=null;}}else{vx=dx/d;vy=dy/d;}}
+  const m=Math.hypot(vx,vy);P.moving=m>0;
+  if(m){vx/=m;vy/=m;const sp=150*dt;const nx=P.x+vx*sp;if(!blocked(nx,P.y))P.x=nx;const ny=P.y+vy*sp;if(!blocked(P.x,ny))P.y=ny;
+    P.anim+=dt;P.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?'right':'left'):(vy>0?'down':'up');}
+  nearSpot=null;let best=46;for(const s of SPOTS){const d=Math.hypot(s.x*T-P.x,s.y*T-P.y);if(d<best){best=d;nearSpot=s;}}
+  if(pending&&!path&&nearSpot===pending){const s=pending;pending=null;openSpot(s);}
+}
+
+/* ===================== DESENHO ===================== */
+function hash(x,y){let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);}
+const EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+function draw(){
+  const A=mode==='after';
+  // piso
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ctx.fillStyle=A?((x+y)%2?'#efe8dc':'#e9e1d3'):((x+y)%2?'#e4e4e4':'#dcdcdc');ctx.fillRect(x*T,y*T,T,T);}
+  if(A){for(const a of AISLES){ctx.fillStyle=a.c+'26';ctx.fillRect(a.x0*T,2*T,(a.x1-a.x0+1)*T,10*T);
+      ctx.fillStyle=a.c;ctx.globalAlpha=.85;ctx.fillRect(a.x0*T,11*T+4,(a.x1-a.x0+1)*T,T-8);ctx.globalAlpha=1;
+      ctx.font=`16px ${EMO}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.i,(a.x0+a.x1+1)/2*T-10,11.5*T);
+      ctx.fillStyle='#fff';ctx.font='bold 12px Segoe UI, sans-serif';ctx.fillText('▲',(a.x0+a.x1+1)/2*T+12,11.5*T);}
+    // piso tátil
+    for(const[k,t]of tactile){const[x,y]=k.split(',').map(Number),px=x*T,py=y*T;ctx.fillStyle=t==='dot'?'#fbbf24':'#facc15';if(t==='v')ctx.fillRect(px+5,py,T-10,T);else if(t==='h')ctx.fillRect(px,py+5,T,T-10);else ctx.fillRect(px+3,py+3,T-6,T-6);
+      ctx.fillStyle='#a16207';
+      if(t==='v')for(const d of[-7,0,7])ctx.fillRect(px+T/2+d-1.2,py+3,2.4,T-6);
+      else if(t==='h')for(const d of[-7,0,7])ctx.fillRect(px+3,py+T/2+d-1.2,T-6,2.4);
+      else for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){ctx.beginPath();ctx.arc(px+T/2+i*7,py+T/2+j*7,2.2,0,7);ctx.fill();}}
+  }
+  // tiles sólidos
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const c=grid[y][x],px=x*T,py=y*T;
+    if(c==='#'){ctx.fillStyle='#5b4b3e';ctx.fillRect(px,py,T,T);ctx.fillStyle='#6d5b4c';ctx.fillRect(px,py,T,4);}
+    else if(SHELF[c]){const col=A?SHELF[c]:'#8f959c';ctx.fillStyle=col;ctx.fillRect(px+1,py,T-2,T);ctx.fillStyle=A?'#ffffffcc':'#c9ccd0';ctx.fillRect(px+4,py+2,T-8,T-4);
+      for(let k=0;k<4;k++){const hv=hash(x*4+k,y);ctx.fillStyle=PAL[Math.floor(hv*PAL.length)];ctx.globalAlpha=A?1:.6;ctx.fillRect(px+6+(k%2)*11,py+4+Math.floor(k/2)*13,9,11);ctx.globalAlpha=1;}}
+    else if(c==='V'){if(A){ctx.fillStyle='#b9a27f';ctx.fillRect(px,py,T,T);for(let i=0;i<3;i++)for(let j=0;j<3;j++){ctx.fillStyle=PAL[(x*3+i)%PAL.length];ctx.fillRect(px+3+i*9.5,py+3+j*9.5,8,8);}}
+      else{ctx.fillStyle='#8f959c';ctx.fillRect(px,py,T,T);ctx.fillStyle='#c9ccd0';ctx.fillRect(px+3,py+3,T-6,T-6);}}
+    else if(c==='P'){ctx.fillStyle='#a0703f';ctx.fillRect(px+1,py+1,T-2,T-2);for(let i=0;i<5;i++){ctx.fillStyle=['#e63946','#f4a261','#84cc16','#facc15','#fb923c'][(x+y+i)%5];ctx.beginPath();ctx.arc(px+7+(i%3)*9,py+9+Math.floor(i/3)*12,5,0,7);ctx.fill();}}
+    else if(c==='C'||c==='L'){const low=c==='L'&&A;ctx.fillStyle=low?'#cfe0f5':'#c7ccd3';ctx.fillRect(px+1,py+2,T-2,T-4);ctx.fillStyle='#374151';ctx.fillRect(px+4,py+8,T-8,6);}}
+  // detalhes dos caixas / expositor
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const cx of[2,6,10]){ctx.font=`18px ${EMO}`;ctx.fillText('🧑‍💼',(cx+1)*T,16.4*T);}
+  if(A){rr(6*T+20,14*T+16,24,24,5);ctx.fillStyle='#1d4ed8';ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 17px Segoe UI Symbol, sans-serif';ctx.fillText('♿',7*T,15*T+4);
+    rr(26*T-6,2*T+4,2*T+12,22,6);ctx.fillStyle='#3f5f45';ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 10px Segoe UI, sans-serif';ctx.fillText('VERTICAL',27*T,2*T+15);}
+  ctx.fillStyle='#14532d';ctx.font='bold 10px Segoe UI, sans-serif';ctx.fillText('HORTIFRÚTI',27*T,8.6*T);
+  // placas dos corredores
+  AISLES.forEach((a,i)=>{const x=a.x0*T+6,w=(a.x1-a.x0+1)*T-12,y=1*T+6;rr(x,y,w,T+4,7);ctx.fillStyle=A?a.c:'#bfc3c8';ctx.fill();
+    if(A){ctx.font=`15px ${EMO}`;ctx.fillText(a.i,x+16,y+(T+4)/2);ctx.fillStyle=a.n==='Alimentos'?'#2a1f00':'#fff';ctx.font='bold 13px Segoe UI, sans-serif';ctx.fillText(`${i+1} ${a.n}`,x+w/2+10,y+(T+4)/2);}
+    else{ctx.fillStyle='#7b8088';ctx.font='9px Segoe UI, sans-serif';ctx.fillText(`Corredor ${i+1}`,x+w/2,y+(T+4)/2);}});
+  // porta
+  ctx.fillStyle='#9fd3f0';ctx.fillRect(21*T,19*T+4,3*T,T-4);ctx.fillStyle='#0c4a6e';ctx.font='bold 11px Segoe UI, sans-serif';ctx.fillText('ENTRADA',22.5*T,19.55*T);
+  // caixas no chão (sem acessibilidade)
+  if(!A)for(const k of BOXES){const[x,y]=k.split(',').map(Number);ctx.fillStyle='#b98a55';ctx.fillRect(x*T+3,y*T+3,T-6,T-6);ctx.strokeStyle='#8a6236';ctx.lineWidth=2;ctx.strokeRect(x*T+3,y*T+3,T-6,T-6);
+    ctx.strokeStyle='#d8b483';ctx.beginPath();ctx.moveTo(x*T+3,y*T+T/2);ctx.lineTo(x*T+T-3,y*T+T/2);ctx.stroke();}
+  // destino
+  if(dest){ctx.strokeStyle='#6d28d9';ctx.lineWidth=2;ctx.beginPath();ctx.arc(dest[0],dest[1],6+Math.sin(time*6)*2,0,7);ctx.stroke();}
+  // NPCs
+  ctx.font=`22px ${EMO}`;for(const n of NPCS)ctx.fillText(n.e,n.x,n.y);
+  // pontos
+  for(const s of SPOTS){const x=s.x*T,y=s.y*T,v=visited.has(s.id),pu=(Math.sin(time*3+s.x)+1)/2,col=v?'#16a34a':'#7c3aed';
+    ctx.beginPath();ctx.arc(x,y,15+pu*7,0,7);ctx.fillStyle=v?'rgba(22,163,74,.22)':'rgba(124,58,237,.28)';ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,14,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=col;ctx.stroke();
+    ctx.font=`15px ${EMO}`;ctx.fillStyle='#000';ctx.fillText(s.icon,x,y+1);
+    ctx.beginPath();ctx.arc(x+12,y-12,7.5,0,7);ctx.fillStyle=col;ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 10px Segoe UI, sans-serif';ctx.fillText(v?'✓':SPOTS.indexOf(s)+1,x+12,y-11.5);}
+  drawPlayer();
+  // luzes
+  for(const[lx,ly]of LIGHTS){const g=ctx.createRadialGradient(lx,ly,0,lx,ly,A?100:90);
+    if(A){g.addColorStop(0,'rgba(255,244,214,.22)');g.addColorStop(1,'rgba(255,244,214,0)');}
+    else{g.addColorStop(0,'rgba(255,255,235,.75)');g.addColorStop(.35,'rgba(255,255,220,.3)');g.addColorStop(1,'rgba(255,255,220,0)');}
+    ctx.fillStyle=g;ctx.fillRect(lx-110,ly-110,220,220);
+    if(!A){ctx.fillStyle='rgba(255,255,255,.65)';ctx.beginPath();ctx.ellipse(lx+14,ly+20,18,5,-.4,0,7);ctx.fill();}}
+  // selo do modo
+  rr(10,H-34,A?220:280,24,12);ctx.fillStyle=A?'rgba(22,163,74,.92)':'rgba(220,38,38,.92)';ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px Segoe UI, sans-serif';ctx.textAlign='left';
+  ctx.fillText(A?'✓ Mercado adaptado (Design Universal)':'✕ Mercado convencional (sem acessibilidade)',22,H-21.5);ctx.textAlign='center';
+  // balão de interação
+  if(nearSpot&&!paused){const txt=`${nearSpot.short} — aperte E ou clique`;ctx.font='bold 12px Segoe UI, sans-serif';const w=ctx.measureText(txt).width+20;
+    const bx=Math.max(4,Math.min(W-w-4,P.x-w/2)),by=P.y-58;rr(bx,by,w,24,12);ctx.fillStyle='#1f2330';ctx.fill();
+    ctx.beginPath();ctx.moveTo(P.x-6,by+24);ctx.lineTo(P.x+6,by+24);ctx.lineTo(P.x,by+31);ctx.fill();ctx.fillStyle='#facc15';ctx.fillText(txt,bx+w/2,by+12.5);}
+}
+function drawPlayer(){const{x,y}=P,b=P.moving?Math.sin(P.anim*14)*1.6:0,st=P.moving?Math.sin(P.anim*14)*3:0;
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(x,y+12,11,4.5,0,0,7);ctx.fill();
+  ctx.fillStyle='#34405a';ctx.fillRect(x-6,y+2+st*.3,5,9);ctx.fillRect(x+1,y+2-st*.3,5,9);
+  rr(x-9,y-8+b,18,15,6);ctx.fillStyle='#ef4444';ctx.fill();
+  ctx.fillStyle=SK;ctx.beginPath();ctx.arc(x,y-15+b,9,0,7);ctx.fill();
+  ctx.fillStyle='#4b2e1e';ctx.beginPath();if(P.dir==='up')ctx.arc(x,y-15+b,9.2,0,7);else ctx.arc(x,y-17+b,9,Math.PI,0);ctx.fill();
+  if(P.dir!=='up'){const ox=P.dir==='left'?-3:P.dir==='right'?3:0;ctx.fillStyle='#1f2330';ctx.beginPath();ctx.arc(x-3+ox,y-14+b,1.4,0,7);ctx.arc(x+3+ox,y-14+b,1.4,0,7);ctx.fill();}
+  if(!nearSpot&&!paused){ctx.font='bold 10px Segoe UI, sans-serif';ctx.fillStyle='#6d28d9';ctx.fillText('VOCÊ',x,y-32);}}
+
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+
+/* ===================== UI ===================== */
+const $=id=>document.getElementById(id);
+function renderList(){$('spotList').innerHTML=SPOTS.map((s,i)=>`<li><button class="spot-btn ${visited.has(s.id)?'done':''}" data-id="${s.id}"><span class="ic">${s.icon}</span><span class="nm">${i+1}. ${s.short}</span><span class="st">${visited.has(s.id)?'✓ visto':'ir ▶'}</span></button></li>`).join('');
+  $('prog').textContent=`${visited.size} / ${SPOTS.length} acessibilidades`;$('barFill').style.width=`${visited.size/SPOTS.length*100}%`;}
+$('spotList').addEventListener('click',e=>{const b=e.target.closest('.spot-btn');if(!b)return;const s=SPOTS.find(q=>q.id===b.dataset.id);
+  if(Math.hypot(s.x*T-P.x,s.y*T-P.y)<46)openSpot(s);else{goTo(s.x*T,s.y*T,s);cv.scrollIntoView({behavior:'smooth',block:'center'});}});
+renderList();
+
+const slider=$('slider');
+function setCmp(v){slider.value=v;$('lBefore').style.clipPath=`inset(0 ${100-v}% 0 0)`;$('handle').style.left=v+'%';}
+slider.addEventListener('input',()=>setCmp(+slider.value));
+document.querySelectorAll('.cmp-btns button').forEach(b=>b.addEventListener('click',()=>setCmp(+b.dataset.v)));
+let current=null,finished=false;
+function openSpot(s){current=s;paused=true;keys.clear();path=null;pending=null;dest=null;
+  $('mIcon').textContent=s.icon;$('mTitle').textContent=`${SPOTS.indexOf(s)+1}. ${s.title}`;$('mPrin').textContent='Princípio: '+s.prin;
+  $('lBefore').innerHTML=svg(s.before())+'<span class="tag b">ANTES · sem acessibilidade</span>';
+  $('lAfter').innerHTML=svg(s.after())+'<span class="tag a">DEPOIS · com acessibilidade</span>';
+  setCmp(mode==='before'?100:50);
+  $('mDesc').textContent=s.desc;$('mAvatar').textContent=s.avatar;$('mQuote').textContent=s.quote;
+  $('mPeople').innerHTML=s.who.map(([e,n,r])=>`<div class="person"><span class="e">${e}</span><span><b>${n}</b>${r}</span></div>`).join('');
+  const bub=$('mBubble');bub.style.animation='none';void bub.offsetWidth;bub.style.animation='';
+  $('spotModal').classList.add('open');visited.add(s.id);renderList();$('mClose').focus();
+  $('live').textContent=`${s.title}. Quem é impactado: ${s.who.map(w=>w[1]).join(', ')}.`;}
+function closeSpot(){$('spotModal').classList.remove('open');paused=false;cv.focus?.();
+  if(visited.size===SPOTS.length&&!finished){finished=true;showFinal();}}
+$('mClose').addEventListener('click',closeSpot);
+$('spotModal').addEventListener('click',e=>{if(e.target.id==='spotModal')closeSpot();});
+
+function showFinal(){paused=true;$('introCard').innerHTML=`<h3 style="margin:0;font-size:22px">🎉 Parabéns! Você encontrou as 7 acessibilidades!</h3>
+  <p>Pequenas mudanças no ambiente beneficiam <b>muita gente</b>: pessoas cegas e com baixa visão, cadeirantes, idosos, crianças, pessoas de baixa estatura, quem tem dificuldade de orientação… e todos os clientes.</p>
+  <ul>${SPOTS.map(s=>`<li>${s.icon} <b>${s.title}</b> — <i>${s.prin}</i></li>`).join('')}</ul>
+  <p>Dica: aperte <kbd>M</kbd> para comparar o mercado inteiro com e sem acessibilidade.</p>
+  <button class="go" id="startBtn">Continuar explorando ▶</button>
+  <div class="credits">Trabalho de Design Universal — Ana Caroline, Ana Clara Maia, Ana Flávia, Lanah Corrêa, Raquel Gonçalves e Viviane Gonzales.</div>`;
+  $('introModal').classList.add('open');$('startBtn').addEventListener('click',closeIntro);$('startBtn').focus();}
+function closeIntro(){$('introModal').classList.remove('open');paused=false;}
+$('startBtn').addEventListener('click',closeIntro);
+$('helpBtn').addEventListener('click',()=>{paused=true;$('introModal').classList.add('open');$('startBtn')?.focus();});
+
+function toggleMode(){mode=mode==='after'?'before':'after';path=null;pending=null;dest=null;
+  const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);if(blocked(P.x,P.y)){const f=nearestFree(tx,ty);if(f){P.x=(f[0]+.5)*T;P.y=(f[1]+.5)*T;}}
+  const b=$('modeBtn');b.textContent=mode==='after'?'👁 Ver mercado SEM acessibilidade':'✨ Ver mercado COM acessibilidade';b.classList.toggle('mode-before',mode==='before');
+  $('live').textContent=mode==='after'?'Mostrando o mercado adaptado.':'Mostrando o mercado convencional, sem acessibilidade.';}
+$('modeBtn').addEventListener('click',toggleMode);
+
+const KM={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
+addEventListener('keydown',e=>{
+  if($('spotModal').classList.contains('open')){if(e.key==='Escape')closeSpot();
+    else if(e.key==='ArrowLeft'&&document.activeElement!==slider)setCmp(Math.min(100,+slider.value+10));
+    else if(e.key==='ArrowRight'&&document.activeElement!==slider)setCmp(Math.max(0,+slider.value-10));return;}
+  if($('introModal').classList.contains('open')){if(e.key==='Escape')closeIntro();return;}
+  if(KM[e.key]){keys.add(KM[e.key]);e.preventDefault();}
+  else if((e.key==='e'||e.key==='E'||e.key==='Enter'||e.key===' ')&&nearSpot){e.preventDefault();openSpot(nearSpot);}
+  else if(e.key==='m'||e.key==='M')toggleMode();});
+addEventListener('keyup',e=>{if(KM[e.key])keys.delete(KM[e.key]);});
+addEventListener('blur',()=>keys.clear());
+cv.addEventListener('click',e=>{if(paused)return;const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*W,my=(e.clientY-r.top)/r.height*H;
+  for(const s of SPOTS)if(Math.hypot(s.x*T-mx,s.y*T-my)<22){if(Math.hypot(s.x*T-P.x,s.y*T-P.y)<46)openSpot(s);else goTo(s.x*T,s.y*T,s);return;}
+  goTo(mx,my,null);});
+</script>
+</body>
+</html>
