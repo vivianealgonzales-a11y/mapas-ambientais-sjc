@@ -6,7 +6,7 @@
 :root{
   --bg:#f6f7f5; --panel:#ffffff; --fg:#141814; --fg2:#4d554e; --muted:#7a827b; --line:#dfe3df;
   --land:#ffffff; --road2:#8f978f; --dutra:#c2410c; --map-filter:none;
-  --src:#eb6834; --rec:#2a78d6; --meas:#6250d6; --bar:#2a78d6;
+  --src:#eb6834; --rec:#2a78d6; --meas:#6250d6; --ind:#7c3aed; --bar:#2a78d6;
   --t-low:#ffffff; --t-mid:#ef8a4a; --t-high:#d8481b;
   --air:#2a78d6; --noise:#6250d6;
   --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
@@ -14,13 +14,13 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#121512; --panel:#1a1e1a; --fg:#eef0ec; --fg2:#bcc3bc; --muted:#8d958e; --line:#2d332d;
   --land:#1f241f; --road2:#6b736b; --dutra:#f07a45;
-  --src:#d95926; --rec:#3987e5; --meas:#9085e9; --bar:#3987e5;
+  --src:#d95926; --rec:#3987e5; --meas:#9085e9; --ind:#b49cff; --bar:#3987e5;
   --t-low:#1f241f; --t-mid:#e0864f; --t-high:#ff6a2b; --map-filter:invert(.9) hue-rotate(180deg) brightness(.95);
   --air:#3987e5; --noise:#9085e9; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#121512; --panel:#1a1e1a; --fg:#eef0ec; --fg2:#bcc3bc; --muted:#8d958e; --line:#2d332d;
   --land:#1f241f; --road2:#6b736b; --dutra:#f07a45;
-  --src:#d95926; --rec:#3987e5; --meas:#9085e9; --bar:#3987e5;
+  --src:#d95926; --rec:#3987e5; --meas:#9085e9; --ind:#b49cff; --bar:#3987e5;
   --t-low:#1f241f; --t-mid:#e0864f; --t-high:#ff6a2b; --map-filter:invert(.9) hue-rotate(180deg) brightness(.95);
   --air:#3987e5; --noise:#9085e9; color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
@@ -147,21 +147,33 @@ footer p{max-width:none}
 <section>
   <div class="sec-head">
     <div class="eyebrow">3 · Tendência da poluição atmosférica até 2031</div>
-    <h2>A piora tende a ser maior junto à Dutra e às áreas logísticas</h2>
+    <h2>A piora tende a ser maior junto à Dutra e à Ceagesp; quatro indústrias pedem atenção no entorno</h2>
   </div>
   <div class="fig">
     <div class="mapbox"><svg id="map-air" viewBox="0 0 800 585" role="img" aria-label="Mapa de tendência de piora da poluição atmosférica em três faixas"></svg></div>
     <div class="legend">
-      <span><i class="sw band" style="background:var(--t-high)"></i>Maior tendência de piora · até 300 m da Dutra</span>
-      <span><i class="sw band" style="background:var(--t-mid)"></i>Intermediária · 300 m a 1 km</span>
-      <span><i class="sw" style="background:var(--t-low)"></i>Menor · acima de 1 km (sem cor)</span>
+      <span><i class="sw band" style="background:var(--t-high)"></i>Maior tendência de piora · até 300 m da Dutra e da Ceagesp</span>
+      <span><i class="sw band" style="background:var(--t-mid)"></i>Intermediária · 300 a 570 m da Dutra</span>
+      <span><i class="sw" style="background:var(--t-low)"></i>Menor · mais longe (sem cor)</span>
+      <span><i class="sw" style="background:var(--ind);opacity:.35"></i>Indústria (contorno do terreno)</span>
+      <span><i class="sw" style="background:var(--ind);opacity:.16"></i>Zona de atenção · 1 km ao redor da indústria</span>
     </div>
     <div class="why">
-      <div><b>Por que piora mais perto da Dutra</b>Tráfego pesado, fumaça de diesel e poeira levantada por caminhões em pátios e acessos. A ampliação da Dutra já chega ao km 143, a oeste do distrito.</div>
-      <div><b>Por que a faixa intermediária</b>Recebe poeira trazida pelo vento e o trânsito de caminhões nas vias locais. Pode piorar se surgirem novos galpões ou casas mais perto da rodovia.</div>
-      <div><b>O que vale para todos</b>O ozônio e o inverno seco afetam o Vale do Paraíba inteiro e não aparecem no mapa.</div>
+      <div><b>Dutra: 300 e 570 m</b>Perto de rodovias com muito caminhão, partículas ultrafinas voltam ao nível de fundo a cerca de 300 m (Zhu et al., 2002), e quase todos os poluentes até 570 m (Karner et al., 2010).</div>
+      <div><b>Ceagesp: 300 m</b>Entrepostos e centros de distribuição concentram caminhões a diesel. A agência ambiental da Califórnia recomenda não instalar casas e escolas a menos de 300 m deles (CARB, 2005).</div>
+      <div><b>Indústrias: 1 km</b>Não existe um raio fixo: depende da chaminé, do processo, da emissão e do vento. Estudos de saúde testam de 1 a 5 km e encontram associações em alguns setores até 2–3 km (García-Pérez et al.). O anel de 1 km é a faixa mínima desses estudos, não o limite da poluição.</div>
     </div>
-    <p class="callout">Tendência qualitativa, sem previsão de concentração: não há estação de qualidade do ar no distrito. As faixas usam a distância à principal fonte documentada; proximidade não prova que uma fonte causa o incômodo.</p>
+    <h3>Fontes de poluição do ar comprovadas na literatura e o que há em Eugênio de Melo</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Tipo de fonte</th><th>Principais poluentes</th><th>Evidência</th><th>Alcance indicado nos estudos</th><th>No distrito ou ao lado</th></tr></thead>
+      <tbody>
+        <tr><td>Rodovia com tráfego pesado a diesel</td><td>Partículas finas e ultrafinas, carbono negro, NO<sub>2</sub></td><td><a href="https://hero.epa.gov/reference/41553" target="_blank" rel="noopener">Zhu et al., 2002</a>; <a href="https://doi.org/10.1021/es100008x" target="_blank" rel="noopener">Karner et al., 2010</a></td><td>Mais alto até ~300 m; fundo até ~570 m</td><td>Via Dutra, ao longo de todo o distrito</td></tr>
+        <tr><td>Centro de distribuição / entreposto</td><td>Fuligem de diesel, NO<sub>2</sub>, poeira levantada</td><td><a href="https://ww2.arb.ca.gov/sites/default/files/2023-05/Land%20Use%20Handbook_0.pdf" target="_blank" rel="noopener">CARB, 2005</a></td><td>Evitar usos sensíveis a menos de 300 m</td><td>Ceagesp (Dutra, km 138,5)</td></tr>
+        <tr><td>Indústria aeronáutica (pintura, remoção de tinta, limpeza com solventes)</td><td>Compostos orgânicos voláteis e poluentes perigosos</td><td><a href="https://epa.gov/stationary-sources-air-pollution/aerospace-manufacturing-and-rework-facilities-national-emission" target="_blank" rel="noopener">EPA, norma 40 CFR 63 Subpart GG</a></td><td>Sem raio fixo</td><td>Embraer Eugênio de Melo (fabricação e ensaios); quais processos ocorrem lá não foi confirmado</td></tr>
+        <tr><td>Fabricação de vidro (forno de fusão)</td><td>NO<sub>x</sub>, SO<sub>2</sub>, material particulado</td><td><a href="https://gaftp.epa.gov/ap42/ch11/s15/final/c11s15_1995.pdf" target="_blank" rel="noopener">EPA AP-42, cap. 11.15</a></td><td>Sem raio fixo</td><td>Pilkington Brasil (km 131, Caçapava), vizinha ao Residencial Armando Moreira Righi; não foi confirmado se há forno nesta unidade</td></tr>
+        <tr><td>Indústrias em geral (proximidade)</td><td>Variam com o processo</td><td><a href="https://repisalud.isciii.es/entities/publication/dcf529bd-d2d3-4225-bbdb-ca480b52d480/full" target="_blank" rel="noopener">García-Pérez et al.</a></td><td>Estudos usam 1 a 5 km</td><td>Ericsson (Jardim Ipê), Parker (Parque Tecnológico), Embraer, Pilkington</td></tr>
+      </tbody></table></div>
+    <p class="callout">Tendência qualitativa, sem previsão de concentração: não há estação de qualidade do ar no distrito. Marcar uma indústria não significa que ela polui acima do permitido: indica um tipo de atividade com emissões conhecidas na literatura, licenciada e fiscalizada pela CETESB. Proximidade não prova que uma fonte causa o incômodo.</p>
   </div>
 </section>
 
@@ -208,13 +220,34 @@ footer p{max-width:none}
   const MED=[["UPA",449.3,123.7,54.9,"UPA 24h · média 54,9 dB (46,2–75,3) · ≈ 1,3 km da Dutra"],["Biblioteca",400.9,151,61.4,"Biblioteca Helena Molina · média 61,4 dB (58,3–66,7) · ≈ 1,3 km da Dutra"]];
   const SRC=[["Ceagesp",578,264],["Parque Tecnológico",350,386]];
 
-  function base(svg,bands){
+  const INDUSTRIAS=[
+    {n:"Embraer",lx:724,ly:150,a:"middle",t:"Embraer Eugênio de Melo · indústria aeronáutica (fabricação e ensaios)",d:"M692.8 34.1 L718.4 136.3 L731.7 132.2 L745.2 119.2 L746.8 119.9 L752.3 118.1 L755.9 115.9 L755.8 115.1 L753.9 109.7 L751.3 97.0 L748.0 75.2 L754.2 72.7 L754.2 67.0 L751.3 61.7 L741.5 56.7 L709.8 40.5 L709.8 45.8 L703.4 43.0 L700.0 46.1 L695.1 40.7 L695.3 39.8 L695.5 38.9 L696.9 37.1 L694.4 31.8 L692.8 34.1Z"},
+    {n:"Pilkington (Caçapava)",lx:796,ly:128,a:"end",t:"Pilkington Brasil, km 131 · fábrica de vidros, já em Caçapava",d:"M766.6 7.2 L775.0 24.8 L785.3 46.3 L780.6 50.9 L794.9 77.5 L789.8 84.8 L788.3 95.1 L788.7 99.1 L794.0 107.9 L796.2 111.6 L813.8 101.4 L816.9 99.4 L824.8 94.6 L828.1 92.8 L831.3 93.1 L835.7 90.7 L915.9 46.7 L900.6 23.8 L898.8 21.1 L866.5 37.3 L864.1 38.5 L852.7 17.6 L849.3 11.6 L848.6 11.1 L847.7 10.9 L846.7 11.2 L842.4 13.6 L838.1 4.1 L766.6 7.2Z"},
+    {n:"Ericsson",lx:456,ly:312,a:"middle",t:"Ericsson · fábrica de equipamentos de telecomunicação (Rua Ambrósio Molina)",d:"M414.3 236.3 L423.8 247.8 L431.9 258.6 L434.8 261.9 L421.1 273.1 L436.2 292.0 L444.1 301.8 L460.4 287.6 L462.1 286.1 L465.7 283.0 L465.5 281.5 L466.6 280.2 L467.8 280.1 L468.9 280.6 L470.3 281.6 L471.9 282.1 L474.9 281.9 L477.4 281.4 L478.4 281.1 L479.5 280.4 L497.2 265.9 L495.5 262.0 L452.1 207.3 L437.9 216.5 L432.9 213.8 L427.0 218.3 L429.4 223.3 L429.7 224.4 L414.3 236.3Z"},
+    {n:"Parker",lx:428,ly:424,a:"middle",t:"Parker Hannifin · indústria (Parque Tecnológico)",d:"M394.4 381.6 L411.2 407.0 L441.1 400.2 L442.6 399.5 L443.7 398.4 L444.0 397.1 L418.7 364.0 L394.4 381.6Z"}
+  ];
+  const CEAGESP="M571.9 257.7 L576.0 255.4 L584.4 269.9 L580.2 272.8 Z";
+  function fontes(g){
+    // zona de atenção industrial: 1 km ao redor do contorno (traço largo arredondado = buffer exato)
+    const z=el("g",{opacity:.16},g);
+    INDUSTRIAS.forEach(i=>el("path",{d:i.d,fill:"var(--ind)",stroke:"var(--ind)","stroke-width":2*1000*PX_M,"stroke-linejoin":"round"},z));
+    // centro de distribuição: 300 m (CARB, 2005)
+    const c=el("g",{opacity:.38},g);
+    el("path",{d:CEAGESP,fill:"var(--t-high)",stroke:"var(--t-high)","stroke-width":2*300*PX_M,"stroke-linejoin":"round"},c);
+  }
+  function rotulosFontes(g){
+    INDUSTRIAS.forEach(i=>{const h=el("g",{class:"pt"},g);el("title",{},h,i.t);
+      el("path",{d:i.d,fill:"var(--ind)","fill-opacity":.35,stroke:"var(--ind)","stroke-width":2},h);
+      el("text",{class:"lbl-b halo",x:i.lx,y:i.ly,"text-anchor":i.a},h,i.n);});
+  }
+  function base(svg,bands,extra){
     const id=svg.id+"-clip";
     const defs=el("defs",{},svg);const cp=el("clipPath",{id:id},defs);el("rect",{width:800,height:585},cp);
     const g=el("g",{"clip-path":"url(#"+id+")"},svg);
     el("rect",{width:800,height:585,fill:"var(--land)"},g);
     el("image",{href:BASEMAP,x:-184.1,y:-104.3,width:1081.7,height:1074.4,preserveAspectRatio:"none"},g);
     if(bands){bands.forEach((b,i)=>el("path",{d:AXIS,stroke:b[1],"stroke-width":2*b[0]*PX_M,"stroke-opacity":i===0?0.28:0.38,fill:"none"},g));}
+    if(extra)extra(g);
     el("path",{d:DUTRA,stroke:"var(--dutra)","stroke-width":4,fill:"none","stroke-linecap":"round",opacity:.85},g);
     BAIRROS.filter(b=>b[0]==="Galo Branco"||b[0]==="Núcleo Eugênio de Melo").forEach(b=>{el("text",{class:"lbl-b halo",x:b[1],y:b[2],"text-anchor":"middle"},g,b[0]);if(b[3])el("text",{class:"lbl-s halo",x:b[1],y:b[2]+14,"text-anchor":"middle"},g,b[3]);});
     el("text",{class:"lbl-s halo",x:8,y:579},g,"Mapa base © colaboradores do OpenStreetMap");
@@ -237,7 +270,7 @@ footer p{max-width:none}
   el("text",{x:12,y:53,class:"lbl"},box,"ArmaVale Armazéns Gerais · 78,3 dB");
   el("text",{x:12,y:68,class:"lbl"},box,"CEI Eliana de O. Santos · 56,6 dB");
   // mapa 3 (ar): 1000 m e 300 m
-  const ga=base(document.getElementById("map-air"),[[1000,"var(--t-mid)"],[300,"var(--t-high)"]]);
+  const ga=base(document.getElementById("map-air"),[[570,"var(--t-mid)"],[300,"var(--t-high)"]],fontes);rotulosFontes(ga);
   // mapa 4 (ruído): 700 m e 300 m
   const gn=base(document.getElementById("map-noise"),[[700,"var(--t-mid)"],[300,"var(--t-high)"]]);points(gn,true);
 
